@@ -36,6 +36,7 @@ npm test -- "test pattern"
 | Storage        | `src/storage/`         | Filesystem abstraction for repos and issue folders                                                                      |
 | Store          | `src/store/`           | Client-side and shared state via [Zustand](https://github.com/pmndrs/zustand) (`create`, often with `immer` middleware) |
 | Types          | `src/types/`           | Shared TypeScript interfaces                                                                                            |
+| i18n           | `src/i18n/`            | `defineMessages` catalogs and `ErrorMessageTranslator` (`ErrorCode` → localized copy)                                     |
 | Async          | `src/async/`           | Async utilities (storage, validators, search, launchers, etc.)                                                          |
 
 
@@ -43,7 +44,7 @@ npm test -- "test pattern"
 
 See `docs/dev/module-layers.md` for the full dependency matrix and ESLint layer rules.
 
-- `service` (`src/services/`): low-level singleton modules. Services should be stateless. They can depend on `src/types/`, but must not depend on other modules.
+- `service` (`src/services/`): low-level singleton modules. Services should be stateless. They can depend on `src/types/` and `src/i18n/`, but must not depend on other modules.
 - `store` (`src/store/`): high-level singleton modules. Stores may hold application state. Stores must **not** import `src/helpers/` (L4); TUI flows that need helpers (e.g. issue create) belong in `src/helpers/` and are called from `src/views/`.
 - `src/commands/`: command classes may use appropriate Zustand stores via `getState()` (e.g. `useCurrentTrackerRepoStore`, `IssueSearchStoreFactory`, `useGlobalConfigStore`). Purely headless commands must **not** use `useAppStore` / `AppStore`—that store is for the interactive TUI. **Exception:** commands whose job is to launch the TUI (`view`, `issue view`) may use `AppStore` when needed to prepare or sync interactive state.
 - `src/helpers/`: shared orchestration at L4. Use for workflows that combine storage, stores, and services—e.g. `NextIssueIdHelper` (allocate/resolve issue IDs), `CreateIssueHelper` (TUI create/subissue), `ChangeIssueIdHelper`, `CurrentIssueResolverHelper`. Do **not** place helpers under `src/async/storage/` to bypass layer rules.

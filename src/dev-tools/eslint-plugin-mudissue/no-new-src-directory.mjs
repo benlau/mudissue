@@ -20,6 +20,7 @@ const allowedSrcDirectories = new Set([
   "src/foundation/matchers",
   "src/foundation/parser",
   "src/foundation/algo",
+  "src/i18n",
   "src/helpers",
   "src/rules",
   "src/services",

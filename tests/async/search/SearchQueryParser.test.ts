@@ -1,4 +1,5 @@
 import { SearchQueryParser } from "../../../src/async/search/SearchQueryParser.ts";
+import { ErrorResponseAccessor } from "../../../src/types/Response.ts";
 
 describe("SearchQueryParser", () => {
   test("parses text, phrase, and negation terms", () => {
@@ -70,6 +71,38 @@ describe("SearchQueryParser", () => {
         }
       ]
     );
+  });
+
+  test("throws a field-specific error for unquoted path-like field values", () => {
+    const parser = new SearchQueryParser();
+    const path =
+      "/home/ubuntu/src/oursky/worktree-formx-clark/PR678-branded-public-intake-form";
+
+    let thrown: unknown;
+    try {
+      parser.parse(`worktree_path:${path}`);
+    } catch (err) {
+      thrown = err;
+    }
+    expect(ErrorResponseAccessor.is(thrown)).toBe(true);
+    if (!ErrorResponseAccessor.is(thrown)) {
+      return;
+    }
+    expect(thrown.error.code).toBe("SEARCH_QUERY_FIELD_VALUE_QUOTE_SLASH");
+    expect(thrown.error.details).toEqual({
+      field: "worktree_path",
+      escapedValue: path,
+    });
+    expect(thrown.error.message).toMatch(/worktree_path/);
+  });
+
+  test("parses quoted absolute paths on field filters", () => {
+    const parser = new SearchQueryParser();
+    const path = "/home/ubuntu/src/foo/bar";
+
+    expect(parser.parse(`worktree_path:"${path}"`)).toEqual([
+      { type: "worktree_path", value: path, negated: false },
+    ]);
   });
 
   test("parses OR lists with repeated operator tokens", () => {

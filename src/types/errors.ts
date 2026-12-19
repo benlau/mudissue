@@ -87,7 +87,12 @@ export type ErrorCode =
   | "SCRIPT_VAR_VALUE_REQUIRED"
   | "SCRIPT_VAR_CLEAR_WITH_VALUE"
   | "COMMAND_INVALID_ARG"
-  | "CURRENT_ISSUE_REQUIRES_WORKTREE";
+  | "CURRENT_ISSUE_REQUIRES_WORKTREE"
+  | "SEARCH_QUERY_FIELD_VALUE_QUOTE_SLASH"
+  | "SEARCH_QUERY_SYNTAX"
+  | "SEARCH_QUERY_AMBIGUOUS"
+  | "SEARCH_QUERY_UNPARSEABLE"
+  | "SEARCH_QUERY_INVALID";
 
 export type CommandInvalidArg = {
   argument: string;
@@ -158,7 +163,18 @@ export type ErrorPayloadCodeMap =
       code: "GET_CONFIG_PROPERTY_NOT_FOUND";
       details: GetConfigPropertyNotFound;
     }
-  | { code: "INIT_GIT_NOT_DIRECTORY"; details?: undefined };
+  | { code: "INIT_GIT_NOT_DIRECTORY"; details?: undefined }
+  | {
+      code: "SEARCH_QUERY_FIELD_VALUE_QUOTE_SLASH";
+      details: { field: string; escapedValue: string };
+    }
+  | {
+      code: "SEARCH_QUERY_SYNTAX";
+      details: { line: number; column: number; parserMessage: string };
+    }
+  | { code: "SEARCH_QUERY_AMBIGUOUS"; details?: undefined }
+  | { code: "SEARCH_QUERY_UNPARSEABLE"; details?: undefined }
+  | { code: "SEARCH_QUERY_INVALID"; details?: undefined };
 
 export type ErrorPayload<K extends ErrorCode> =
   Extract<ErrorPayloadCodeMap, { code: K }> extends { details: infer D }

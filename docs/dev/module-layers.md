@@ -34,13 +34,14 @@ flowchart TB
   subgraph L0 [L0 Foundation]
     types[types]
     foundation[foundation]
+    i18n[i18n]
   end
   L4 --> L3 --> L2 --> L1 --> L0
 ```
 
 | Layer | Path | Role | May import from |
 | ----- | ---- | ---- | --------------- |
-| L0 | `src/types/`, `src/foundation/` | Types, formatting, parsing, layout | L0 only (plus `src/constants.ts`) |
+| L0 | `src/types/`, `src/foundation/`, `src/i18n/` | Types, formatting, parsing, layout, translation catalogs and `ErrorMessageTranslator` | L0 only (plus `src/constants.ts`) |
 | L1 | `src/services/`, `src/db/` | I/O wrappers | L0 |
 | L2 | `src/async/` (`storage/`, `resources/`, `validators/`, `search/`, `travelers/`, `launchers/`, `generators/`) | Repo/issue file layout, document creation, async validation, search, registry URL traversal, editor/tmux launch, mermaid graph generation | L0, L1, other L2 |
 | L3 | `src/store/` | Zustand application and feature state (including `AppStore`) | L0–L2 |
@@ -54,6 +55,7 @@ flowchart TB
 
 - **types** — shared interfaces and accessors
 - **foundation** — pure helpers with no I/O: `formatter/` (dates, filenames, branches), `parser/` (e.g. `MarkdownParser`), `layouter/` (terminal table layout), `algo/` (directed-graph issue row resolution); may import `types`
+- **i18n** — `defineMessages` catalogs (`errorMessages.ts`) and `ErrorMessageTranslator` (`errorCode` → localized string)
 
 L0 modules must not import `services`, `async`, or anything above.
 
@@ -102,7 +104,8 @@ Class files use **CamelCase** basenames. ESLint checks the basename against the 
 | `src/db/` | `DatabaseService.ts`, `KyselySqlite.ts`, `types.ts` | — |
 | `src/db/migrations/` | `YYMMDD_NNN_*.ts` | `index.ts`, `types.ts` |
 | `src/types/` | PascalCase or lowercase `*.ts` | `modules.d.ts` |
-| `src/foundation/formatter/` | `*Formatter.ts` | — |
+| `src/i18n/` | camelCase catalogs (e.g. `errorMessages.ts`) or `*Translator.ts` (e.g. `ErrorMessageTranslator.ts`) | — |
+| `src/foundation/formatter/` | `*Formatter.ts` | Each file exports one class named like the file (e.g. `DateFormatter`); enforced by `mudissue/formatter-class` |
 | `src/foundation/layouter/` | `*Layouter.ts` | — |
 | `src/foundation/matchers/` | `*Matcher.ts` | — |
 | `src/foundation/parser/` | `*Parser.ts` | — |
@@ -137,7 +140,7 @@ Test files mirror `src/` under `tests/`, with one test file per production modul
 
 | Layer | Test under `tests/`? | How to cover behavior |
 | ----- | -------------------- | --------------------- |
-| L0 (`types/`, `foundation/`) | Yes | Direct unit tests |
+| L0 (`types/`, `foundation/`, `i18n/`) | Yes | Direct unit tests |
 | L1 (`services/`, `db/`) | **No** | Do not add `tests/services/*Service.test.ts`. Services are thin I/O wrappers; test callers (L2–L4) and stub services with `Service.setInstance(mock)` or `jest.spyOn` at the call site. |
 | L2 (`async/`) | Yes | Direct unit tests; mock L1 via `Service.setInstance` |
 | L3 (`store/`) | Yes | Direct unit tests |

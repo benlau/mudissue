@@ -6,6 +6,7 @@ import {
   type IssueSearchOptions,
 } from "../async/search/IssueSearcher.ts";
 import { SearchQueryParser } from "../async/search/SearchQueryParser.ts";
+import { ErrorResponseAccessor } from "../types/Response.ts";
 import type { ParsedSearchTerm } from "../async/search/types.ts";
 import { TrackerRepoStorage } from "../async/storage/TrackerRepoStorage.ts";
 import { useCurrentTrackerRepoStore } from "./CurrentTrackerRepoStore.ts";
@@ -61,10 +62,21 @@ function createIssueSearchStore(): IssueSearchStore {
         filter: string | null,
         options?: SearchAllFoldersOptions,
       ): Promise<{ allResults: IssueFolder[]; rules: IssueSortingRules }> => {
-        const terms =
-          filter != null && filter.trim() !== ""
-            ? searchQueryParser.parse(filter)
-            : [];
+        let terms: ParsedSearchTerm[] = [];
+        if (filter != null && filter.trim() !== "") {
+          try {
+            terms = searchQueryParser.parse(filter);
+          } catch (err) {
+            if (
+              !(
+                ErrorResponseAccessor.is(err) &&
+                err.error.code.startsWith("SEARCH_QUERY_")
+              )
+            ) {
+              throw err;
+            }
+          }
+        }
 
         const trackerRepoStore = useCurrentTrackerRepoStore.getState();
         const repoList = await trackerRepoStore.getTrackerRepoList();

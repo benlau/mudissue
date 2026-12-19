@@ -10,6 +10,7 @@ const layers = [
     dirs: [
       "./src/types",
       "./src/foundation",
+      "./src/i18n",
     ],
   },
   {
@@ -104,6 +105,13 @@ export default [
       "mudissue/filename-convention": "error",
       "mudissue/no-new-src-directory": "error",
       "mudissue/no-export-function": "error",
+    },
+  },
+  {
+    files: ["src/foundation/formatter/**/*.ts"],
+    plugins: { mudissue },
+    rules: {
+      "mudissue/formatter-class": "error",
     },
   },
   {

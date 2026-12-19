@@ -52,6 +52,10 @@ const filenameConventionRules = [
     exceptions: ["modules.d.ts"],
   },
   {
+    directory: "src/i18n",
+    regexes: [/^[a-z][a-zA-Z0-9]*\.ts$/, /^.+Translator\.ts$/],
+  },
+  {
     directory: "src/foundation/formatter",
     regexes: [/^.+Formatter\.ts$/],
   },

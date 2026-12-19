@@ -20,6 +20,7 @@ import {
 } from "../services/LoggerService.ts";
 import { defineMessages } from "react-intl";
 import { intl } from "../intl.ts";
+import { ErrorMessageTranslator } from "../i18n/ErrorMessageTranslator.ts";
 
 export type CommandResponse = SuccessResponse<unknown> | ErrorResponse;
 
@@ -111,6 +112,14 @@ export abstract class Command {
         const error = err instanceof Error ? err : new Error(String(err));
         result = ErrorResponseAccessor.fromError(error).get();
       }
+    }
+
+    if (result && ErrorResponseAccessor.is(result)) {
+      const formattedMessage = ErrorMessageTranslator.formatError(result.error);
+      result = {
+        status: "error",
+        error: { ...result.error, message: formattedMessage },
+      };
     }
 
     if (!option.outputJson && result && ErrorResponseAccessor.is(result)) {

@@ -257,6 +257,25 @@ describe("IssueSearchCommand", () => {
     );
   });
 
+  test("returns search parse error code for unquoted path field filters", async () => {
+    const command = new IssueSearchCommand();
+
+    await expect(
+      command.command({
+        queryParts: ["worktree_path:/home/ubuntu/src/foo/bar"],
+      }),
+    ).rejects.toMatchObject({
+      error: {
+        code: "SEARCH_QUERY_FIELD_VALUE_QUOTE_SLASH",
+        details: {
+          field: "worktree_path",
+          escapedValue: "/home/ubuntu/src/foo/bar",
+        },
+      },
+    });
+    expect(searchFoldersMock).not.toHaveBeenCalled();
+  });
+
   test("with project option throws when project not found", async () => {
     (bundle.trackerRepoStore.getTrackerRepoByProjectName as jest.Mock).mockResolvedValue(null);
 

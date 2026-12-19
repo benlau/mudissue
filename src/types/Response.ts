@@ -1,3 +1,4 @@
+import { ErrorMessageTranslator } from "../i18n/ErrorMessageTranslator.ts";
 import type { ErrorCode } from "./errors.ts";
 import type { ProjectIssueFolders } from "./Issue.ts";
 
@@ -52,7 +53,9 @@ export class ErrorResponseAccessor {
       status: "error",
       error: {
         code: "UNEXCEPTED_EXCEPTION",
-        message: `Unexpected exception caught: ${errorMessage}`,
+        message: ErrorMessageTranslator.format("UNEXCEPTED_EXCEPTION", {
+          errorMessage,
+        }),
         details: { errorMessage },
       },
     };
