@@ -1,5 +1,6 @@
 import { describe, it, expect } from "@jest/globals";
 import { Command } from "../../src/commands/Command.ts";
+import { ErrorMessageTranslator } from "../../src/i18n/ErrorMessageTranslator.ts";
 import type { SuccessResponse, ErrorResponse } from "../../src/types/Response.ts";
 
 class TestCommand extends Command {
@@ -43,8 +44,11 @@ describe("Command", () => {
       const result = await cmd.runCommand(
         { outputJson: false },
       );
-      expect(result).toEqual(errorRes);
       expect(result?.status).toBe("error");
+      expect((result as ErrorResponse).error.code).toBe("INIT_TEMPLATE_MISSING");
+      expect((result as ErrorResponse).error.message).toBe(
+        ErrorMessageTranslator.format("INIT_TEMPLATE_MISSING"),
+      );
     });
 
     it("returns ErrorResponse when command throws Error", async () => {
@@ -96,8 +100,10 @@ describe("Command", () => {
       const result = await cmd.runCommand(
         { outputJson: false },
       );
-      expect(result).toEqual(errorRes);
       expect((result as ErrorResponse).error.code).toBe("PROJECT_NOT_FOUND");
+      expect((result as ErrorResponse).error.message).toBe(
+        ErrorMessageTranslator.format("PROJECT_NOT_FOUND"),
+      );
     });
 
     it("throwException throws ErrorResponse that runCommand returns", async () => {
@@ -107,7 +113,11 @@ describe("Command", () => {
       );
       expect(result?.status).toBe("error");
       expect((result as ErrorResponse).error.code).toBe("PROJECT_NOT_FOUND");
-      expect((result as ErrorResponse).error.message).toBe("Custom error");
+      expect((result as ErrorResponse).error.message).toBe(
+        ErrorMessageTranslator.format("PROJECT_NOT_FOUND", {
+          project: "some-project",
+        }),
+      );
       expect((result as ErrorResponse).error.details).toEqual({
         project: "some-project",
       });

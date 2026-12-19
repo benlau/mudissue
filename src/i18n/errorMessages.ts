@@ -351,7 +351,7 @@ export const errorMessageCatalog = defineMessages({
   },
   COMMAND_INVALID_ARG: {
     id: "error.COMMAND_INVALID_ARG",
-    defaultMessage: "Invalid argument \"{argument}\": {value}",
+    defaultMessage: 'Invalid argument "{argument}": {value}',
   },
   CURRENT_ISSUE_REQUIRES_WORKTREE: {
     id: "error.CURRENT_ISSUE_REQUIRES_WORKTREE",
@@ -359,19 +359,23 @@ export const errorMessageCatalog = defineMessages({
   },
   SEARCH_QUERY_FIELD_VALUE_QUOTE_SLASH: {
     id: "error.SEARCH_QUERY_FIELD_VALUE_QUOTE_SLASH",
-    defaultMessage: "Invalid search query for field \"{field}\": unquoted values containing \"/\" are parsed as regex or cannot be read as a path. Quote the value, e.g. {field}:\"{escapedValue}\".",
+    defaultMessage:
+      'Invalid search query for field "{field}": unquoted values containing "/" are parsed as regex or cannot be read as a path. Quote the value, e.g. {field}:"{escapedValue}".',
   },
   SEARCH_QUERY_SYNTAX: {
     id: "error.SEARCH_QUERY_SYNTAX",
-    defaultMessage: "Invalid search query at line {line}, column {column}: {parserMessage}",
+    defaultMessage:
+      "Invalid search query at line {line}, column {column}: {parserMessage}",
   },
   SEARCH_QUERY_AMBIGUOUS: {
     id: "error.SEARCH_QUERY_AMBIGUOUS",
-    defaultMessage: "Invalid search query: ambiguous syntax. Add quotes around values that contain spaces or special characters.",
+    defaultMessage:
+      "Invalid search query: ambiguous syntax. Add quotes around values that contain spaces or special characters.",
   },
   SEARCH_QUERY_UNPARSEABLE: {
     id: "error.SEARCH_QUERY_UNPARSEABLE",
-    defaultMessage: "Invalid search query: could not parse the query string. Check field filters (field:value), quoting, and operators (AND, OR, NOT).",
+    defaultMessage:
+      "Invalid search query: could not parse the query string. Check field filters (field:value), quoting, and operators (AND, OR, NOT).",
   },
   SEARCH_QUERY_INVALID: {
     id: "error.SEARCH_QUERY_INVALID",
